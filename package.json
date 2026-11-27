@@ -1,6 +1,6 @@
 {
   "name": "dsh-demand-pipeline",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "需求流水线：PM 判定需求复杂度，复杂需求用固定角色工具派生需求梳理专员、技术负责人、统筹与开发 agent。",
