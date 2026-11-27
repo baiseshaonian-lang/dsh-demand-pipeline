@@ -62,7 +62,7 @@
 ### 1. 装 skill
 
 ```bash
-git clone https://github.com/<你的用户名>/dsh-demand-pipeline.git
+git clone https://github.com/baiseshaonian-lang/dsh-demand-pipeline.git
 mkdir -p ~/.dsh/skills
 cp -r dsh-demand-pipeline/skill ~/.dsh/skills/demand-pipeline
 ```
