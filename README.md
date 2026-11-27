@@ -4,6 +4,19 @@
 
 配套 skill：`~/.dsh/skills/demand-pipeline/SKILL.md`（流程话术与判定标准都在那里，本 bundle 只负责角色与权限）。
 
+## 快速开始（3 步）
+
+```bash
+git clone https://github.com/baiseshaonian-lang/dsh-demand-pipeline.git
+mkdir -p ~/.dsh/skills
+cp -r dsh-demand-pipeline/skill ~/.dsh/skills/demand-pipeline
+```
+
+然后在 DSH 里 `plugin_manager install_bundle target=<克隆路径>`，**完全退出 DSH 再打开**，新开会话选「需求流水线 PM」。
+
+- 验收清单：[docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)
+- 版本历史：[CHANGELOG.md](CHANGELOG.md)
+
 ## 它给你什么
 
 新增 5 个可选 preset（新开会话时在 preset 列表里选）：
