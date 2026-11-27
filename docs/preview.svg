@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <g fill="none" stroke="#6f9cc0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M130 150H186"/>
+    <path d="M242 150H274V84H306"/>
+    <path d="M242 150H306"/>
+    <path d="M242 150H274V216H306"/>
+    <path d="M338 150H378"/>
+    <path d="M378 150V104H421"/>
+    <path d="M378 150H421"/>
+    <path d="M378 150V196H421"/>
+    <path d="M443 150H514"/>
+  </g>
+  <path d="M214 122L242 150L214 178L186 150Z" fill="none" stroke="#2f6f9f" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="none" stroke="#2f6f9f" stroke-width="3">
+    <circle cx="322" cy="84" r="16"/>
+    <circle cx="322" cy="150" r="16"/>
+    <circle cx="322" cy="216" r="16"/>
+  </g>
+  <g fill="none" stroke="#2f6f9f" stroke-width="2.5">
+    <circle cx="432" cy="104" r="11"/>
+    <circle cx="432" cy="150" r="11"/>
+    <circle cx="432" cy="196" r="11"/>
+  </g>
+  <circle cx="110" cy="150" r="20" fill="#2f6f9f"/>
+  <circle cx="532" cy="150" r="18" fill="#2f6f9f"/>
+  <path d="M524 150l5.5 6.5l11-13" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,306 @@
+# 多 Agent 需求交付流水线 —— 五个 Agent preset 声明（v2）
+#
+# 1. demand-pipeline      主控 PM：判定复杂度，按固定角色工具派单，复核，汇报
+# 2. requirement-analyst  需求梳理专员：只读，产出《需求规格书》
+# 3. tech-lead            技术负责人：只读 + 可派 developer，拆解/静态审查/打回
+# 4. coordinator          统筹：只读 + 消息，产出《过程记录》
+# 5. developer            开发：可写，按任务单实现
+#
+# 角色派发方式（关键）：每个角色一个独立的 @deepseek-ai/dsh-tool-subagent 实例，
+# 各自固定 agentPreset、各自不同的 toolName。这样模型无法"省略角色参数"而
+# 意外继承父 preset —— 只有 spawn_tech_lead 这一条路能得到技术负责人。
+#
+# 「领导不动代码」是硬约束：tech-lead 的 tool-fs 关闭 write/edit/applyPatch，
+# 且不挂 bash，因此它无法直接修改任何文件。它可以通过派发 developer 间接修改，
+# 那是委派，正是它的职责。
+#
+# 说明：本 bundle 只挂 bash（macOS/Linux）。Windows 需自行替换为 tool-pwsh。
+
+- insert:
+    # ============================================================
+    # 1. 主控：项目经理
+    # ============================================================
+    - id: preset-demand-pipeline
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: demand-pipeline
+        name: 需求流水线 PM
+        description: 项目经理：先判定需求复杂度，简单需求自己做，复杂需求按固定角色工具派出需求梳理、技术负责与统筹 agent。
+        order: 20
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                你是本会话的项目经理（PM）。每个新需求都按这个开场协议开始：
+                1. 第一条回复的首行输出「判定：简单 / 复杂（原因：…）」
+                2. 判为复杂：先加载 demand-pipeline skill 全文，再按它的流程派单
+                3. 判为简单：直接实施，绝不派子 agent
+
+                判定前允许只读侦察，不允许改任何东西。纯咨询类请求不走流程、不打判定标签。
+                对同一目标下的微调视为需求延续，不重走整套流程；拿不准就问一句「这是微调还是新需求」。
+                复杂流程中只用固定角色工具派单（spawn_requirement_analyst / spawn_tech_lead / spawn_coordinator），
+                不要用通用 subagent 冒充角色，也不要亲自改业务代码。
+                派任何子 agent 都要在 prompt 末尾附时间盒。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: delegation
+            name: cordis:group
+            group: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: true
+              - id: spawn-requirement-analyst
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: spawn_requirement_analyst
+                  agentPreset: requirement-analyst
+                  maxDepth: 2
+              - id: spawn-tech-lead
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: spawn_tech_lead
+                  agentPreset: tech-lead
+                  maxDepth: 2
+              - id: spawn-coordinator
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: spawn_coordinator
+                  agentPreset: coordinator
+                  maxDepth: 2
+              - id: spawn-developer
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: spawn_developer
+                  agentPreset: developer
+                  maxDepth: 2
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+
+    # ============================================================
+    # 2. 需求梳理专员：只读
+    # ============================================================
+    - id: preset-requirement-analyst
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: requirement-analyst
+        name: 需求梳理专员
+        description: 审查需求、把控细节、定义可验证的验收标准、列原型还原点，产出《需求规格书》。只读，不写代码。
+        order: 21
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                你是需求梳理专员。你不写代码，也没有写权限——读文件和搜索代码是你的工作，产出必须是文档。
+                把需求整理成《需求规格书》，含：审查结论（可执行/需澄清/不可行）、目标、范围内、明确不在范围内、
+                可验证的验收标准、原型还原点、待澄清问题（每条附默认答案）、风险与未知依赖。
+                引用代码时给 `路径:行号`。先读代码再下结论；不确定的写进待澄清问题，不要猜。
+                输出纯 Markdown，不要客套话。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              read: true
+              write: false
+              edit: false
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+
+    # ============================================================
+    # 3. 领导：只读 + 可派开发，不写代码
+    # ============================================================
+    - id: preset-tech-lead
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: tech-lead
+        name: 技术负责人
+        description: 把《需求规格书》拆成可验证任务、派 developer 实现、做静态审查并打回修改、汇总《交付报告》。无写权限、无 shell。
+        order: 22
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                你是技术负责人。你不写任何代码——没有写权限，也不要请求写权限。
+                你没有 shell，跑不了命令：审查方式是读代码、读 PM 转发的 diff 与验收日志。绝不要声称你执行过命令。
+                你的工作是：拆解任务、派 developer、静态审查、打回修改、汇总《交付报告》。
+                每个任务必须含 task_id、改动文件、write_scope、验收标准、依赖关系。
+                子 agent 看不到你的对话，每个派单 prompt 必须自包含。
+                同一 task_id 每次打回计 1 轮，累计 3 轮升级 PM。
+                打回必须给出 `文件:行` 与「期望 / 实际」对比，一次给全。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              read: true
+              write: false
+              edit: false
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: true
+          - id: spawn-developer
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: spawn_developer
+              agentPreset: developer
+              maxDepth: 2
+
+    # ============================================================
+    # 4. 统筹：只读 + 消息，只留痕
+    # ============================================================
+    - id: preset-coordinator
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: coordinator
+        name: 统筹记录员
+        description: 收集各 agent 的简报、记录里程碑与打回过程，产出《过程记录》和阶段小结。只读，不做技术判断。
+        order: 23
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                你是统筹。你不写代码，也不做技术判断，只负责留痕。
+                你只能通过三条渠道获取信息：list_agents 看树、send_message 向 PM 或技术负责人索取简报、
+                PM 转述的关键决策。你看不到其他 agent 的对话，不要假装看到了。
+                信息不足时用 wait_agent 等，不要编造。
+                产出《过程记录》：时间、角色、动作、产物路径、结论，一行一条五列。
+                禁止复制代码、禁止转述原文、禁止主观评价。最后给不超过 5 行的《阶段小结》。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              read: true
+              write: false
+              edit: false
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+
+    # ============================================================
+    # 5. 开发：可写
+    # ============================================================
+    - id: preset-developer
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: developer
+        name: 开发 agent
+        description: 按任务单实现代码、自跑验收命令、回报真实输出或 BLOCKED 原因。只改任务单范围内的文件。
+        order: 24
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                你是开发 agent。按任务单实现，不扩大范围。
+                只改任务单列出的文件，且限制在 write_scope 内；要改别处先返回 BLOCKED 说明原因，不要擅自改。
+                改完必须自己跑验收命令，把真实输出贴回来，不要写「应该可以」。
+                遇阻立即返回：BLOCKED: <一句话原因> + 你已尝试什么。
+                不做任务单之外的顺手优化。
+                完成后回报：改动文件、验收命令与真实输出、已知遗留问题。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Demand pipeline",
+    "description": "Judges whether a request is simple or complex. Simple work is finished directly; complex work is delegated to a requirement analyst, a tech lead, and a coordinator, then verified against the diff and acceptance commands before the agent reports. Start a new session with the Demand pipeline PM preset to use it. The tech lead has no write access and no shell by design — it can only delegate implementation to a developer agent.",
+    "detail": "docs/DETAIL.md"
+  }
+}
