@@ -8,8 +8,8 @@
 
 ```bash
 git clone https://github.com/baiseshaonian-lang/dsh-demand-pipeline.git
-mkdir -p ~/.dsh/skills
-cp -r dsh-demand-pipeline/skill ~/.dsh/skills/demand-pipeline
+mkdir -p ~/.dsh/skills/demand-pipeline
+cp -R dsh-demand-pipeline/skill/. ~/.dsh/skills/demand-pipeline/
 ```
 
 然后在 DSH 里 `plugin_manager install_bundle target=<克隆路径>`，**完全退出 DSH 再打开**，新开会话选「需求流水线 PM」。
@@ -108,8 +108,8 @@ cp -r dsh-demand-pipeline/skill ~/.dsh/skills/demand-pipeline
 
 ```bash
 git clone https://github.com/baiseshaonian-lang/dsh-demand-pipeline.git
-mkdir -p ~/.dsh/skills
-cp -r dsh-demand-pipeline/skill ~/.dsh/skills/demand-pipeline
+mkdir -p ~/.dsh/skills/demand-pipeline
+cp -R dsh-demand-pipeline/skill/. ~/.dsh/skills/demand-pipeline/
 ```
 
 ### 2. 装 preset bundle
@@ -130,7 +130,7 @@ plugin_manager install_bundle target=<克隆路径>
 
 ```bash
 git pull
-cp -r skill ~/.dsh/skills/demand-pipeline
+cp -R skill/. ~/.dsh/skills/demand-pipeline/
 ```
 
 只改 skill 不需要重装 bundle；改了 `cordis.patch.yml` 才需要 `remove_bundle` 后重新 `install_bundle`。

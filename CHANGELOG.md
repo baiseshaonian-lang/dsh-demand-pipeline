@@ -1,5 +1,9 @@
 # 更新日志
 
+## 1.2.1
+
+- 修正 skill 安装/更新命令：`cp -r skill ~/.dsh/skills/demand-pipeline` 在目标目录已存在时会嵌套成 `demand-pipeline/skill/`，改为 `cp -R skill/. ~/.dsh/skills/demand-pipeline/`，并显式 `mkdir -p` 目标目录
+
 ## 1.2.0
 
 适配 DSH 0.3.0-rc.2，并修掉上一轮审核指出的问题：
