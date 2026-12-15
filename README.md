@@ -15,6 +15,7 @@ cp -R dsh-demand-pipeline/skill/. ~/.dsh/skills/demand-pipeline/
 然后在 DSH 里 `plugin_manager install_bundle target=<克隆路径>`，**完全退出 DSH 再打开**，新开会话选「需求流水线 PM」。
 
 - 验收清单：[docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)
+- 升级检查：[docs/UPGRADE.md](docs/UPGRADE.md)
 - 版本历史：[CHANGELOG.md](CHANGELOG.md)
 
 ## 它给你什么
@@ -112,6 +113,12 @@ mkdir -p ~/.dsh/skills/demand-pipeline
 cp -R dsh-demand-pipeline/skill/. ~/.dsh/skills/demand-pipeline/
 ```
 
+或用仓库自带的幂等同步脚本（重复执行安全，可用 `DSH_SKILLS_DIR` 覆盖目标）：
+
+```bash
+./dsh-demand-pipeline/scripts/sync-skill.sh
+```
+
 ### 2. 装 preset bundle
 
 在 DSH 会话里让 agent 执行，`target` 填你克隆出来的绝对路径：
@@ -130,7 +137,7 @@ plugin_manager install_bundle target=<克隆路径>
 
 ```bash
 git pull
-cp -R skill/. ~/.dsh/skills/demand-pipeline/
+./scripts/sync-skill.sh
 ```
 
 只改 skill 不需要重装 bundle；改了 `cordis.patch.yml` 才需要 `remove_bundle` 后重新 `install_bundle`。

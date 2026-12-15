@@ -3,8 +3,10 @@
 ## ARTIFACT_DIR
 
 ```
-ARTIFACT_DIR=${TMPDIR:-/tmp}/dsh-demand-pipeline/$(date +%Y%m%d-%H%M%S)-$RANDOM
+ARTIFACT_DIR=${DSH_PIPELINE_ARTIFACT_DIR:-$HOME/.dsh/demand-pipeline-runs}/$(date +%Y%m%d-%H%M%S)-$RANDOM
 ```
+
+产物默认落在 `~/.dsh/demand-pipeline-runs/`，重启后不会丢（旧版本放在 `$TMPDIR`，可能被系统清理）。需要改位置时设 `DSH_PIPELINE_ARTIFACT_DIR`。
 
 | 文件 | 谁写 | 内容 |
 |---|---|---|

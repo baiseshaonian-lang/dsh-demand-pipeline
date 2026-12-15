@@ -1,5 +1,12 @@
 # 更新日志
 
+## 1.3.0
+
+- 产物目录持久化：`ARTIFACT_DIR` 默认改为 `~/.dsh/demand-pipeline-runs/`，可用 `DSH_PIPELINE_ARTIFACT_DIR` 覆盖，不再放在 `$TMPDIR` 随系统清理丢失
+- 新增 `scripts/sync-skill.sh`：幂等同步 skill 到 `~/.dsh/skills/demand-pipeline`，可反复执行
+- 新增 `docs/UPGRADE.md`：DSH 升级检查清单（engines、被跳过的 bundle、验收、依赖的 API 与工具配置）
+- README 安装与更新说明改用同步脚本
+
 ## 1.2.1
 
 - 修正 skill 安装/更新命令：`cp -r skill ~/.dsh/skills/demand-pipeline` 在目标目录已存在时会嵌套成 `demand-pipeline/skill/`，改为 `cp -R skill/. ~/.dsh/skills/demand-pipeline/`，并显式 `mkdir -p` 目标目录
