@@ -35,7 +35,8 @@
 复杂流程收尾时必须跑：
 
 ```bash
-git diff --stat
+git status --porcelain
+git diff HEAD --stat
 ```
 
 确认改动里没有 `ARTIFACT_DIR` 之外的、由 PM 亲手写的业务文件。
@@ -47,8 +48,9 @@ git diff --stat
 中等档和复杂档的变更清单，必须来自：
 
 ```bash
-git diff --stat    # 文件级
-git diff           # 行级
+git status --porcelain   # 全量清单：已暂存 A、未暂存 M、未跟踪 ??
+git diff HEAD --stat     # 已跟踪文件相对 HEAD 的全部改动（文件级）
+git diff HEAD            # 同上（行级）
 ```
 
 不许凭记忆罗列。没有 git 时，用文件修改时间 + 手动核对，并在汇报里注明"无 git，变更清单为手工核对"。

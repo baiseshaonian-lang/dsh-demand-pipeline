@@ -3,7 +3,7 @@
 ## ARTIFACT_DIR
 
 ```
-ARTIFACT_DIR=${TMPDIR:-/tmp}/dsh-demand-pipeline/$(date +%Y%m%d-%H%M%S)
+ARTIFACT_DIR=${TMPDIR:-/tmp}/dsh-demand-pipeline/$(date +%Y%m%d-%H%M%S)-$RANDOM
 ```
 
 | 文件 | 谁写 | 内容 |
@@ -13,7 +13,8 @@ ARTIFACT_DIR=${TMPDIR:-/tmp}/dsh-demand-pipeline/$(date +%Y%m%d-%H%M%S)
 | `project-brief.md` | 梳理专员 | 《项目认知简报》（≤100 行） |
 | `tasks.md` | 技术负责人 | 任务清单，含 task_id / write_scope / 验收标准 / 依赖 |
 | `process.md` | 统筹 | 过程记录，一行一条五列 |
-| `diff.txt` | PM | `git diff` 输出 |
+| `STATE.md` | PM | 当前阶段、在跑的 agent、已完成的验收项 —— 压缩或恢复后先读它 |
+| `diff.txt` | PM | 三路取证合并：`git status --porcelain` + `git diff HEAD --stat` + 开工基线对比 |
 | `verification-final.log` | PM | 验收命令的真实输出 |
 | `report.md` | PM | 最终汇报 |
 
