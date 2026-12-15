@@ -52,7 +52,7 @@ ARTIFACT_DIR=${DSH_PIPELINE_ARTIFACT_DIR:-$HOME/.dsh/demand-pipeline-runs}/$(dat
 ## 简单档汇报（3 行）
 
 ```markdown
-判定：简单（原因：…）
+判定：简单（项目档位：小型，原因：…）
 改动：`路径` — 做了什么
 验证：`命令` → 真实输出摘要
 ```
@@ -62,7 +62,7 @@ ARTIFACT_DIR=${DSH_PIPELINE_ARTIFACT_DIR:-$HOME/.dsh/demand-pipeline-runs}/$(dat
 ```markdown
 ## 交付汇报
 
-判定：中等（依据：Q1=4、Q3 需跑测试）
+判定：中等（项目档位：小型；依据：Q1=4、Q3 需跑测试）
 
 变更清单：
 - `路径:行` — 改了什么
@@ -83,7 +83,7 @@ ARTIFACT_DIR=${DSH_PIPELINE_ARTIFACT_DIR:-$HOME/.dsh/demand-pipeline-runs}/$(dat
 已完成 / 部分完成 / 阻塞（一句话）
 
 ### 2. 判定与路径
-判定：复杂（依据：R2 + Q1=6 + 跨 2 模块）
+判定：复杂（项目档位：中型；依据：R2 + Q1=6 + 跨 2 模块）
 执行路径：A 完整 / B 降级 / C 深度1 / D 单机；角色边界：硬 / 软
 
 ### 3. 交付物
