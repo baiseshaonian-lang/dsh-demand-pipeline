@@ -187,6 +187,8 @@ git diff --stat   # 改了哪些文件
 
 **Step 0 必做**：确认执行路径（`references/capabilities.md`）、建 `ARTIFACT_DIR`、跑 `git status` + `git diff --stat` 确认代码现状、按§四判断上下文旅程、做项目摸底。
 
+**建 `STATE.md` 并持续更新**：记录当前阶段、在跑的 agent、已完成的验收项。每次里程碑（派单、收口、打回）后更新它。上下文被压缩或会话恢复时先读 `STATE.md`，以它为准继续，不要重复派单。
+
 **Step 5 六项必查**：diff 完整性、验收命令真实输出、对照 spec 逐条打勾、write_scope 越界、认知漂移（改动是否与 brief 结构冲突）、危险操作（是否动过 `references/safety.md` 列出的东西）。
 
 **取证用三路，禁止只用 `git diff`**：
